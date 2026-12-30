@@ -13,6 +13,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      node-version: ${{ steps.summary.outputs.node-version }}
+      built-files: ${{ steps.summary.outputs.built-files }}
+      message: ${{ steps.summary.outputs.message }}
     steps:
       - uses: actions/checkout@v7
 
@@ -32,3 +36,49 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Set outputs
+        id: summary
+        run: |
+          {
+            echo "node-version=$(node --version)"
+            echo "built-files=$(find dist -name '*.js' | wc -l | tr -d ' ')"
+            echo "message=Hello from the check job"
+          } >> "$GITHUB_OUTPUT"
+          echo "Outputs sent to the report job:"
+          cat "$GITHUB_OUTPUT"
+
+  report:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print outputs from check
+        env:
+          NODE_VERSION: ${{ needs.check.outputs.node-version }}
+          BUILT_FILES: ${{ needs.check.outputs.built-files }}
+          MESSAGE: ${{ needs.check.outputs.message }}
+        run: |
+          echo "Outputs received from the check job:"
+          echo "Node version: $NODE_VERSION"
+          echo "Built files: $BUILT_FILES"
+          echo "Message: $MESSAGE"
+
+      - name: Set step outputs
+        id: step-data
+        run: |
+          {
+            echo "random-number=$RANDOM"
+            echo "greeting=Hello from the previous step"
+          } >> "$GITHUB_OUTPUT"
+          echo "Outputs sent to the next step:"
+          cat "$GITHUB_OUTPUT"
+
+      - name: Print outputs from previous step
+        env:
+          RANDOM_NUMBER: ${{ steps.step-data.outputs.random-number }}
+          GREETING: ${{ steps.step-data.outputs.greeting }}
+        run: |
+          echo "Outputs received from the previous step:"
+          echo "Random number: $RANDOM_NUMBER"
+          echo "Greeting: $GREETING"
