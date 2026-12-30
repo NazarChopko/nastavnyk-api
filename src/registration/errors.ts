@@ -1,8 +1,12 @@
-export type RegistrationErrorCode = "INVALID_INPUT" | "EMAIL_TAKEN";
+export type RegistrationErrorCode =
+  | "INVALID_INPUT"
+  | "EMAIL_TAKEN"
+  | "UNKNOWN_ERROR_2";
 
 export const REGISTRATION_MESSAGES: Record<RegistrationErrorCode, string> = {
   INVALID_INPUT: "Please check the highlighted fields",
   EMAIL_TAKEN: "Email already registered",
+  UNKNOWN_ERROR_2: "An unknown error occurred 2",
 };
 
 export type FieldErrors = Record<string, string[]>;
