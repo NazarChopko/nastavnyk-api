@@ -1,0 +1,67 @@
+name: Manual run
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+        default: development
+        required: true
+      name:
+        description: Name to greet
+        type: string
+        default: Nastavnyk
+        required: true
+      repeat:
+        description: How many times to greet
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+        default: "1"
+        required: true
+      verbose:
+        description: Print run details
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  print-options:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print selected options
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          NAME: ${{ inputs.name }}
+          REPEAT: ${{ inputs.repeat }}
+          VERBOSE: ${{ inputs.verbose }}
+        run: |
+          echo "Environment: $ENVIRONMENT"
+          echo "Name: $NAME"
+          echo "Repeat: $REPEAT"
+          echo "Verbose: $VERBOSE"
+
+      - name: Greet
+        env:
+          NAME: ${{ inputs.name }}
+          REPEAT: ${{ inputs.repeat }}
+        run: |
+          for i in $(seq 1 "$REPEAT"); do
+            echo "$i: Hello, $NAME!"
+          done
+
+      - name: Print run details
+        if: ${{ inputs.verbose }}
+        run: |
+          echo "Started by: $GITHUB_ACTOR"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Commit: $GITHUB_SHA"
